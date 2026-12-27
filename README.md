@@ -6,8 +6,9 @@ Un motore di ricerca che resta dentro la pagina: cerchi, leggi i risultati e l'i
 - **[Mwmbl](https://mwmbl.org)** fornisce i risultati. Non è Google: ha un archivio suo, più piccolo.
 - **[DuckDuckGo](https://duckduckgo.com)** fornisce la descrizione in alto, quando ne ha una.
 
-Premendo un risultato si aprono i dettagli nella pagina. I siti completi non si possono mostrare
-qui dentro: si aprono fuori, solo premendo "Esci e apri il sito".
+Scrivendo un indirizzo, o "TikTok" e "tiktok @nome", il sito si apre in un riquadro dentro OpenWeb.
+Lo stesso fa "Apri qui dentro" nei risultati. Molti siti grandi (Google, Instagram, Facebook, la home
+di YouTube) lo vietano: di TikTok e YouTube si usano le versioni incorporabili di profili e video.
 
 ## Pubblicazione
 

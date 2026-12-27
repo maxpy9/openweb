@@ -1,8 +1,10 @@
 import { describe, searchWeb } from "./search.js";
+import { frameUrl, siteFromQuery } from "./viewer.js";
 
 const PAGE = 10;
 const $ = (id) => document.getElementById(id);
 let controller;
+let shown;
 
 function element(tag, className, text) {
   const node = document.createElement(tag);
@@ -12,6 +14,8 @@ function element(tag, className, text) {
 }
 
 function show(query) {
+  closeSite();
+  shown = query;
   controller?.abort();
   controller = new AbortController();
   document.body.classList.toggle("searching", Boolean(query));
@@ -97,6 +101,11 @@ function resultItem(result) {
 
 function actions(url) {
   const row = element("div", "actions");
+  if (frameUrl(url)) {
+    const open = element("button", "primary", "Apri qui dentro");
+    open.onclick = () => visit(url);
+    row.append(open);
+  } else row.append(element("p", "address", "Questo sito vieta di essere mostrato qui dentro."));
   const copy = element("button", "secondary", "Copia indirizzo");
   copy.onclick = async () => {
     try {
@@ -136,9 +145,51 @@ function answerBox({ title, text, image, source, url }) {
   return box;
 }
 
+// ---------- Siti aperti dentro OpenWeb ----------
+
+function openSite(address) {
+  const src = frameUrl(address);
+  const { hostname } = new URL(address);
+  document.body.classList.add("searching", "viewing");
+  $("viewer").hidden = false;
+  $("site").textContent = hostname.replace(/^www\./, "");
+  $("frame").replaceChildren();
+  if (!src) {
+    $("note").replaceChildren(`${hostname} vieta di essere mostrato dentro altri siti. `, externalLink(address, "Esci e apri il sito ↗"));
+    return;
+  }
+  $("note").replaceChildren(
+    src.includes("tiktok.com/embed/@")
+      ? "Per un altro profilo cerca, per esempio, “tiktok @nome”. "
+      : "Se resta vuoto, il sito vieta di essere mostrato qui. ",
+    externalLink(address, "Esci e apri il sito ↗"),
+  );
+  const frame = element("iframe");
+  frame.title = hostname;
+  // Niente popup né navigazione della pagina principale: il sito resta nel riquadro.
+  frame.setAttribute("sandbox", "allow-scripts allow-same-origin allow-forms allow-presentation");
+  frame.allow = "autoplay; encrypted-media; fullscreen; picture-in-picture";
+  frame.referrerPolicy = "strict-origin-when-cross-origin";
+  frame.src = src;
+  $("frame").append(frame);
+}
+
+function closeSite() {
+  document.body.classList.remove("viewing");
+  $("viewer").hidden = true;
+  $("frame").replaceChildren();
+}
+
+function visit(address) {
+  history.pushState({ query: $("query").value, site: address }, "");
+  openSite(address);
+}
+
+$("close").onclick = () => history.back();
+
 // La cronologia usa lo stato e non l'indirizzo: Indietro funziona, l'URL resta sempre lo stesso.
 function search(query) {
-  if (query !== (history.state?.query ?? "")) history.pushState({ query }, "");
+  if (query !== (history.state?.query ?? "") || history.state?.site) history.pushState({ query }, "");
   show(query);
 }
 
@@ -147,9 +198,21 @@ $("form").onsubmit = (event) => {
   const query = $("query").value.trim();
   if (!query) return;
   $("query").blur();
-  search(query);
+  const site = siteFromQuery(query);
+  if (site) visit(site);
+  else search(query);
 };
 $("home").onclick = () => search("");
-addEventListener("popstate", (event) => show(event.state?.query ?? ""));
-
-show(history.state?.query ?? "");
+function restore() {
+  const { query = "", site } = history.state ?? {};
+  if (site) {
+    $("query").value = query;
+    openSite(site);
+  } else if (shown === query && document.body.classList.contains("viewing") && query) {
+    // I risultati sono ancora sotto il riquadro: non serve rifare la ricerca.
+    closeSite();
+    $("query").value = query;
+  } else show(query);
+}
+addEventListener("popstate", restore);
+restore();

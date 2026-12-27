@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { keywords, parseDuckDuckGo, parseMwmbl } from "../docs/search.js";
+import { frameUrl, siteFromQuery } from "../docs/viewer.js";
 
 const item = (url, title, extract = "") => ({
   url,
@@ -41,4 +42,21 @@ test("legge la descrizione solo quando c'è", () => {
   });
   assert.equal(box.image, "https://duckduckgo.com/i/roma.png");
   assert.equal(box.source, "Wikipedia");
+});
+
+test("riconosce i siti da aprire", () => {
+  assert.equal(siteFromQuery("TikTok"), "https://www.tiktok.com/");
+  assert.equal(siteFromQuery("tiktok @khaby.lame"), "https://www.tiktok.com/@khaby.lame");
+  assert.equal(siteFromQuery("ilmeteo.it/meteo/Roma"), "https://ilmeteo.it/meteo/Roma");
+  assert.equal(siteFromQuery("video tiktok divertenti"), null);
+  assert.equal(siteFromQuery("javascript:alert(1)"), null);
+});
+
+test("usa le versioni incorporabili e rispetta i divieti", () => {
+  assert.equal(frameUrl("https://www.tiktok.com/"), "https://www.tiktok.com/embed/@tiktok");
+  assert.equal(frameUrl("https://www.tiktok.com/@a/video/123"), "https://www.tiktok.com/embed/v2/123");
+  assert.equal(frameUrl("https://youtu.be/jNQXAC9IVRw"), "https://www.youtube-nocookie.com/embed/jNQXAC9IVRw");
+  assert.equal(frameUrl("https://www.youtube.com/"), null);
+  assert.equal(frameUrl("https://it.wikipedia.org/wiki/Roma"), null);
+  assert.equal(frameUrl("http://www.ilmeteo.it/"), "https://www.ilmeteo.it/");
 });
