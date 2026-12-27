@@ -1,23 +1,11 @@
 {
   "name": "openweb",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
-  "description": "Un browser dentro una pagina web: cerca su Google e naviga passando dal tuo server.",
+  "description": "Un motore di ricerca che resta dentro la pagina, con Mwmbl e DuckDuckGo.",
   "type": "module",
-  "engines": {
-    "node": ">=20"
-  },
   "scripts": {
-    "start": "node src/main.js",
-    "test": "node --test --test-timeout=15000 test/*.test.js"
-  },
-  "dependencies": {
-    "@mercuryworkshop/bare-mux": "2.1.9",
-    "@mercuryworkshop/epoxy-transport": "2.1.29",
-    "@mercuryworkshop/wisp-js": "0.5.4",
-    "@titaniumnetwork-dev/ultraviolet": "3.2.10"
-  },
-  "devDependencies": {
-    "ws": "8.23.4"
+    "start": "npx --yes http-server docs -p 8080 -c-1",
+    "test": "node --test test/*.test.js"
   }
 }
