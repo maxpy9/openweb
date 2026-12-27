@@ -1,0 +1,23 @@
+{
+  "name": "openweb",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Un browser dentro una pagina web: cerca su Google e naviga passando dal tuo server.",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node src/main.js",
+    "test": "node --test --test-timeout=15000 test/*.test.js"
+  },
+  "dependencies": {
+    "@mercuryworkshop/bare-mux": "2.1.9",
+    "@mercuryworkshop/epoxy-transport": "2.1.29",
+    "@mercuryworkshop/wisp-js": "0.5.4",
+    "@titaniumnetwork-dev/ultraviolet": "3.2.10"
+  },
+  "devDependencies": {
+    "ws": "8.23.4"
+  }
+}

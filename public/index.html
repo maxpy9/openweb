@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+  <title>OpenWeb</title>
+  <link rel="icon" href="/favicon.svg">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body class="browser">
+  <header>
+    <div class="tabbar">
+      <div id="tabs" role="tablist" aria-label="Schede"></div>
+      <button id="new-tab" class="icon" aria-label="Nuova scheda" title="Nuova scheda">
+        <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+      </button>
+      <form id="logout" method="post" action="/logout" hidden><button class="text">Esci</button></form>
+    </div>
+    <div class="toolbar">
+      <button id="back" class="icon" aria-label="Indietro" title="Indietro"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
+      <button id="forward" class="icon" aria-label="Avanti" title="Avanti"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      <button id="reload" class="icon" aria-label="Ricarica" title="Ricarica"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 6.3M20 5v6h-6"/></svg></button>
+      <button id="home" class="icon" aria-label="Pagina iniziale" title="Pagina iniziale"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg></button>
+      <form id="address-form">
+        <input id="address" type="text" inputmode="url" enterkeyhint="go" autocomplete="off" autocapitalize="off" spellcheck="false"
+          aria-label="Cerca su Google o scrivi un indirizzo" placeholder="Cerca su Google o scrivi un indirizzo">
+      </form>
+    </div>
+    <div id="blocked" role="status" hidden>
+      <span>Google chiede una verifica. Se non riesci a completarla,</span>
+      <button id="use-wikipedia">cerca su Wikipedia</button>
+    </div>
+    <div id="progress" hidden></div>
+  </header>
+
+  <main id="views">
+    <section id="start">
+      <h1 class="wordmark">openweb</h1>
+      <form id="search-form" role="search">
+        <input id="search" type="search" enterkeyhint="search" autocomplete="off" aria-label="Cerca su Google" placeholder="Cerca su Google" autofocus>
+        <button class="primary">Cerca</button>
+      </form>
+      <nav aria-label="Siti rapidi">
+        <a href="https://www.google.com/">Google</a>
+        <a href="https://www.google.com/imghp">Immagini</a>
+        <a href="https://news.google.com/">Notizie</a>
+        <a href="https://it.wikipedia.org/">Wikipedia</a>
+      </nav>
+      <p id="status" role="status"></p>
+    </section>
+  </main>
+
+  <noscript>OpenWeb ha bisogno di JavaScript per funzionare.</noscript>
+  <script src="/uv/uv.bundle.js"></script>
+  <script src="/uv/uv.config.js"></script>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
