@@ -68,6 +68,9 @@ test("la password giusta apre sito e tunnel, da questa origine soltanto", async 
   }
   assert.equal(await upgradeStatus({ cookie, origin: base }), 101);
   assert.equal(await upgradeStatus({ cookie, origin: "https://altro.example" }), 403);
+  const forwarded = { cookie, "x-forwarded-host": "openweb.example" };
+  assert.equal(await upgradeStatus({ ...forwarded, origin: "https://openweb.example" }), 101);
+  assert.equal(await upgradeStatus({ ...forwarded, origin: "https://altro.example" }), 403);
   assert.equal(await upgradeStatus({ cookie, origin: base }, "/wisp/127.0.0.1:80"), 403);
   assert.equal(await upgradeStatus({ cookie: `${cookie}x`, origin: base }), 403);
 });

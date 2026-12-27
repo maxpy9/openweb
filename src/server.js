@@ -163,7 +163,10 @@ function redirect(res, location, headers = {}) {
 
 function sameOrigin(req) {
   try {
-    return new URL(req.headers.origin).host === req.headers.host;
+    // Dietro un inoltro (es. Codespaces) l'host pubblico è in X-Forwarded-Host.
+    // Una pagina ostile nel browser non può impostare questa intestazione.
+    const { host } = new URL(req.headers.origin);
+    return host === req.headers.host || host === req.headers["x-forwarded-host"];
   } catch {
     return false;
   }
