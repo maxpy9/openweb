@@ -19,8 +19,11 @@ Poi apri <http://localhost:8080>. Senza password il sito è raggiungibile solo d
 
 ## Pubblicazione
 
-Serve un servizio che tenga acceso un processo Node e accetti i WebSocket (Render, Railway,
-Fly.io, un VPS). Gli hosting solo statici, come GitHub Pages, non bastano. Il `Dockerfile` è pronto.
+Serve un servizio che tenga acceso un processo Node e accetti i WebSocket. Gli hosting solo statici,
+come GitHub Pages, non bastano. Il `Dockerfile` è pronto.
+
+OpenWeb è un proxy: Cloudflare, Vercel e Railway li vietano nelle loro regole. Prima di pubblicarlo
+controlla che il servizio scelto li ammetta.
 
 | Variabile | A cosa serve |
 | --- | --- |
