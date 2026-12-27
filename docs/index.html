@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' https://duckduckgo.com https://*.duckduckgo.com; frame-src https:; connect-src https://mwmbl.org https://api.duckduckgo.com; base-uri 'none'; form-action 'none'">
+  <meta name="description" content="Cerca nel web senza uscire dalla pagina.">
+  <title>OpenWeb</title>
+  <link rel="icon" href="favicon.svg">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header>
+    <h1><button id="home" title="Pagina iniziale">openweb</button></h1>
+    <form id="form" role="search">
+      <input id="query" type="search" enterkeyhint="search" autocomplete="off" maxlength="200" aria-label="Cerca nel web" placeholder="Cerca nel web">
+      <button class="primary">Cerca</button>
+    </form>
+  </header>
+  <main id="content">
+    <p id="status" role="status"></p>
+    <div id="answer"></div>
+    <ol id="results"></ol>
+    <button id="more" class="secondary" hidden>Mostra altri risultati</button>
+  </main>
+  <section id="viewer" aria-label="Sito aperto" hidden>
+    <div class="bar">
+      <button id="close" class="secondary">Chiudi</button>
+      <span id="site"></span>
+    </div>
+    <p id="note"></p>
+    <div id="frame"></div>
+  </section>
+  <footer>Risultati di Mwmbl, descrizioni di DuckDuckGo. Le ricerche vengono inviate a questi due servizi.</footer>
+  <noscript>OpenWeb ha bisogno di JavaScript per funzionare.</noscript>
+</body>
+</html>

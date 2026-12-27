@@ -1,0 +1,11 @@
+{
+  "name": "openweb",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Un motore di ricerca che resta dentro la pagina, con Mwmbl e DuckDuckGo.",
+  "type": "module",
+  "scripts": {
+    "start": "npx --yes http-server docs -p 8080 -c-1",
+    "test": "node --test test/*.test.js"
+  }
+}
