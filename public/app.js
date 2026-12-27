@@ -31,7 +31,7 @@ async function startEngine() {
 
 // ---------- Schede ----------
 
-function addTab(url) {
+function addTab() {
   const tab = { url: null, title: "Nuova scheda", past: [], future: [], frame: null, loading: false };
   tab.element = document.createElement("div");
   tab.element.className = "tab";
@@ -47,8 +47,6 @@ function addTab(url) {
   $("tabs").append(tab.element);
   tabs.push(tab);
   select(tab);
-  if (url) navigate(tab, url);
-  return tab;
 }
 
 function closeTab(tab) {
@@ -134,9 +132,13 @@ function sync(tab) {
   if (!path.startsWith(prefix)) return;
   if (!prepared.has(view.document)) {
     prepared.add(view.document);
-    view.document.addEventListener("click", (event) => onLinkClick(tab, event), true);
+    for (const type of ["click", "auxclick"]) {
+      view.document.addEventListener(type, (event) => onLinkClick(tab, event), true);
+    }
+    view.document.addEventListener("submit", onSubmit, true);
     view.open = (url) => {
-      if (url) openFromPage(tab, String(url));
+      // Solo dopo un gesto dell'utente: i popup automatici restano bloccati.
+      if (url && view.navigator.userActivation?.isActive !== false) openFromPage(tab, String(url));
       return null;
     };
   }
@@ -161,23 +163,37 @@ function sync(tab) {
   render();
 }
 
+/** Un link che aprirebbe un'altra finestra resta invece nello stesso riquadro. */
 function onLinkClick(tab, event) {
   const link = event.target.closest?.("a[href], area[href]");
-  if (!link || event.button !== 0) return;
-  const target = link.getAttribute("target")?.toLowerCase();
-  const newTab = target === "_blank" || event.ctrlKey || event.metaKey;
-  if (!newTab && target !== "_top" && target !== "_parent") return;
+  if (!link || event.button > 1) return;
+  const special = event.button === 1 || event.ctrlKey || event.metaKey || event.shiftKey;
+  if (!special && !leavesFrame(link)) return;
   const url = realUrl(link.href);
   if (!url) return;
   event.preventDefault();
-  if (newTab) addTab(url);
-  else navigate(tab, url);
+  navigate(tab, url);
+}
+
+function onSubmit(event) {
+  for (const element of [event.target, event.submitter]) {
+    const attribute = element === event.submitter ? "formtarget" : "target";
+    if (element && leavesFrame(element, attribute)) element.setAttribute(attribute, "_self");
+  }
+}
+
+function leavesFrame(element, attribute = "target") {
+  const target = element.getAttribute(attribute);
+  if (!target || target.toLowerCase() === "_self") return false;
+  return !element.ownerDocument.querySelector(`iframe[name="${CSS.escape(target)}"]`);
 }
 
 function openFromPage(tab, address) {
-  const base = tab.frame.contentDocument.baseURI;
-  const url = realUrl(address) ?? realUrl(new URL(address, realUrl(base) ?? tab.url).href);
-  if (url) addTab(url);
+  let url = realUrl(address);
+  try {
+    url ??= realUrl(new URL(address, tab.url).href);
+  } catch {}
+  if (url) navigate(tab, url);
 }
 
 /** Accetta sia indirizzi veri sia quelli già riscritti da Ultraviolet. */
@@ -241,11 +257,8 @@ $("reload").onclick = () => load(current, current.url);
 $("back").onclick = () => travel(current.past, current.future);
 $("forward").onclick = () => travel(current.future, current.past);
 document.querySelector("nav").onclick = (event) => {
-  const link = event.target.closest("a");
-  if (!link) return;
-  event.preventDefault();
-  if (event.ctrlKey || event.metaKey) addTab(link.href);
-  else navigate(current, link.href);
+  const url = event.target.dataset.url;
+  if (url) navigate(current, url);
 };
 
 addTab();

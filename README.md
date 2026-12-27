@@ -3,6 +3,9 @@
 Un browser dentro una pagina web: cerchi su Google, apri i siti e navighi a schede,
 e tutto il traffico passa dal server su cui gira OpenWeb.
 
+I siti restano sempre dentro OpenWeb: l'indirizzo del browser non cambia e i link che aprirebbero
+un'altra finestra si aprono nello stesso riquadro. Una scheda interna nasce solo con il pulsante +.
+
 ## Avvio sul tuo computer
 
 Serve Node.js 20 o successivo.
